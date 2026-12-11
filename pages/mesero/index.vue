@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'personal' });
-const { pedidos, sinConexion, error, ocupados, cambiar, cobrarEnCaja } = usePedidosEnVivo();
+const { pedidos, sinConexion, error, ocupados, cargando, cambiar, cobrarEnCaja } = usePedidosEnVivo();
 
 const pagado = (p: PedidoStaff) => p.payments.some((x) => x.estado === 'pagado');
 const SIGUIENTE: Record<string, { estado: string; texto: string } | undefined> = {
@@ -19,7 +19,8 @@ const cancelable = (e: string) => ['recibido', 'confirmado', 'en_preparacion'].i
     <CabeceraPersonal titulo="Mis mesas" />
     <p v-if="sinConexion" class="rounded-2xl bg-naranja/25 p-2 text-sm font-bold">Sin conexión: los datos pueden estar desactualizados.</p>
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-2 text-sm text-tomate">{{ error }}</p>
-    <p v-if="!pedidos.length" class="text-tinta/60">No hay pedidos abiertos.</p>
+    <CargaCafe v-if="cargando" texto="Buscando pedidos" />
+    <p v-else-if="!pedidos.length" class="text-tinta/60">No hay pedidos abiertos.</p>
 
     <article v-for="p in pedidos" :key="p.id" class="rounded-3xl bg-white p-4 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
       <div class="flex items-center gap-2">

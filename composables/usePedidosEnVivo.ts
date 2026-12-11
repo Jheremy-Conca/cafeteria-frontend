@@ -15,6 +15,7 @@ export function usePedidosEnVivo() {
   const sinConexion = ref(false);
   const error = ref('');
   const ocupados = ref<string[]>([]);
+  const cargando = ref(true);
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   let respaldo: ReturnType<typeof setInterval> | undefined;
 
@@ -25,6 +26,8 @@ export function usePedidosEnVivo() {
     } catch {
       sinConexion.value = !navigator.onLine;
       if (navigator.onLine) error.value = 'No se pudieron cargar los pedidos';
+    } finally {
+      cargando.value = false;
     }
   }
   const pronto = () => {
@@ -78,5 +81,5 @@ export function usePedidosEnVivo() {
     });
   });
 
-  return { pedidos, sinConexion, error, ocupados, cambiar, cobrarEnCaja, recargar: cargar };
+  return { pedidos, sinConexion, error, ocupados, cargando, cambiar, cobrarEnCaja, recargar: cargar };
 }

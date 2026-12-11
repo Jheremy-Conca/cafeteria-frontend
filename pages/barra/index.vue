@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'personal' });
-const { pedidos, sinConexion, error, ocupados, cambiar } = usePedidosEnVivo();
+const { pedidos, sinConexion, error, ocupados, cargando, cambiar } = usePedidosEnVivo();
 
 const cola = computed(() =>
   pedidos.value
@@ -14,7 +14,8 @@ const cola = computed(() =>
     <CabeceraPersonal titulo="Cola de preparación" />
     <p v-if="sinConexion" class="rounded-2xl bg-naranja/25 p-2 text-sm font-bold">Sin conexión: los datos pueden estar desactualizados.</p>
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-2 text-sm text-tomate">{{ error }}</p>
-    <p v-if="!cola.length" class="text-tinta/60">Nada por preparar.</p>
+    <CargaCafe v-if="cargando" texto="Buscando pedidos" />
+    <p v-else-if="!cola.length" class="text-tinta/60">Nada por preparar.</p>
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <article
