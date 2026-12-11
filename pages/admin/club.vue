@@ -29,6 +29,7 @@ interface Vista {
 const campanas = ref<Campana[]>([]);
 const clientes = ref<ClienteClub[]>([]);
 const error = ref('');
+const cargando = ref(true);
 const aviso = ref('');
 const vistas = ref<Record<string, Vista>>({});
 const enviando = ref('');
@@ -44,12 +45,16 @@ const mensaje = (e: any) => {
 
 async function cargar() {
   try {
-    [campanas.value, clientes.value] = await Promise.all([
-      api<Campana[]>('/campanas', { auth: true }),
-      api<ClienteClub[]>('/club/clientes', { auth: true }),
-    ]);
-  } catch (e) {
-    error.value = mensaje(e);
+    try {
+      [campanas.value, clientes.value] = await Promise.all([
+        api<Campana[]>('/campanas', { auth: true }),
+        api<ClienteClub[]>('/club/clientes', { auth: true }),
+      ]);
+    } catch (e) {
+      error.value = mensaje(e);
+    }
+  } finally {
+    cargando.value = false;
   }
 }
 onMounted(cargar);
@@ -137,6 +142,7 @@ const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('e
 <template>
   <main class="mx-auto max-w-4xl space-y-6 p-6">
     <h1 class="titulo text-3xl">Club de visitas</h1>
+    <CargaCafe v-if="cargando" texto="Cargando el club" />
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-3 text-sm text-tomate">{{ error }}</p>
     <p v-if="aviso" class="rounded-2xl bg-hoja/15 p-3 text-sm text-hoja">{{ aviso }}</p>
 

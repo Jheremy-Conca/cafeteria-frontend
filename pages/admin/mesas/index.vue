@@ -18,16 +18,21 @@ const mesas = ref<Mesa[]>([]);
 const qrs = ref<Record<string, string>>({});
 const meseros = ref<Mesero[]>([]);
 const error = ref('');
+const cargando = ref(true);
 const masivo = ref('');
 
 async function cargar() {
   try {
-    mesas.value = await api<Mesa[]>('/mesas', { auth: true });
-    const personal = await api<{ id: string; nombre: string; rol: string; activo: boolean }[]>('/personal', { auth: true });
-    meseros.value = personal.filter((p) => p.rol === 'mesero' && p.activo);
-    for (const m of mesas.value) qrs.value[m.id] = await qrSvg(m.token);
-  } catch {
-    error.value = 'No se pudieron cargar las mesas';
+    try {
+      mesas.value = await api<Mesa[]>('/mesas', { auth: true });
+      const personal = await api<{ id: string; nombre: string; rol: string; activo: boolean }[]>('/personal', { auth: true });
+      meseros.value = personal.filter((p) => p.rol === 'mesero' && p.activo);
+      for (const m of mesas.value) qrs.value[m.id] = await qrSvg(m.token);
+    } catch {
+      error.value = 'No se pudieron cargar las mesas';
+    }
+  } finally {
+    cargando.value = false;
   }
 }
 onMounted(cargar);
@@ -74,6 +79,7 @@ async function rotar(m: Mesa) {
   <main class="mx-auto max-w-4xl space-y-4 p-6">
     <div class="flex items-center">
       <h1 class="titulo text-3xl">Mesas y QR</h1>
+    <CargaCafe v-if="cargando" texto="Cargando las mesas" />
       <NuxtLink to="/admin/mesas/imprimir" class="ml-auto rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-4 py-2 text-sm text-white">
         Imprimir QR
       </NuxtLink>

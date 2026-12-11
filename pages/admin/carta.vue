@@ -17,14 +17,19 @@ interface Categoria {
 
 const categorias = ref<Categoria[]>([]);
 const error = ref('');
+const cargando = ref(true);
 const nuevaCategoria = ref('');
 const nuevo = reactive({ categoriaId: '', nombre: '', precio: '', destino: 'barra' as 'barra' | 'cocina' });
 
 async function cargar() {
   try {
-    categorias.value = await api<Categoria[]>('/admin/menu', { auth: true });
-  } catch {
-    error.value = 'No se pudo cargar la carta';
+    try {
+      categorias.value = await api<Categoria[]>('/admin/menu', { auth: true });
+    } catch {
+      error.value = 'No se pudo cargar la carta';
+    }
+  } finally {
+    cargando.value = false;
   }
 }
 onMounted(cargar);
@@ -77,6 +82,7 @@ const borrar = (ruta: string) => {
 <template>
   <main class="mx-auto max-w-3xl space-y-6 p-6">
     <h1 class="titulo text-3xl">Carta</h1>
+    <CargaCafe v-if="cargando" texto="Cargando la carta" />
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-2 text-sm text-tomate">{{ error }}</p>
 
     <form class="flex gap-2" @submit.prevent="crearCategoria">

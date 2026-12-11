@@ -13,6 +13,7 @@ interface Persona {
 
 const personas = ref<Persona[]>([]);
 const error = ref('');
+const cargando = ref(true);
 const nuevo = reactive({ nombre: '', correo: '', password: '', rol: 'mesero' as Persona['rol'] });
 const ETIQUETA = { admin: 'Administrador', mesero: 'Mesero', barra: 'Barra / cocina' };
 
@@ -23,9 +24,13 @@ const mensaje = (e: any) => {
 
 async function cargar() {
   try {
-    personas.value = await api<Persona[]>('/personal', { auth: true });
-  } catch (e) {
-    error.value = mensaje(e);
+    try {
+      personas.value = await api<Persona[]>('/personal', { auth: true });
+    } catch (e) {
+      error.value = mensaje(e);
+    }
+  } finally {
+    cargando.value = false;
   }
 }
 onMounted(cargar);
@@ -60,6 +65,7 @@ async function cambiar(p: Persona, cambios: object) {
 <template>
   <main class="mx-auto max-w-3xl space-y-6 p-6">
     <h1 class="titulo text-3xl">Personal</h1>
+    <CargaCafe v-if="cargando" texto="Cargando el personal" />
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-3 text-sm text-tomate">{{ error }}</p>
 
     <section class="rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
