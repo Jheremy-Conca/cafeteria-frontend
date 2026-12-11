@@ -45,6 +45,8 @@ const enCarrito = (id: string) => carrito.lineas.find((l) => l.productoId === id
         </span>
       </header>
 
+      <div class="px-4 pt-1"><LlamarMesero :token="token" /></div>
+
       <!-- Club -->
       <section class="granos relative mx-4 mt-3 animate-entra overflow-hidden rounded-3xl bg-linear-to-br from-hoja to-[#3f5c27] p-5 text-white shadow-lg shadow-hoja/25">
         <p class="text-xs font-bold uppercase opacity-80">Club de visitas</p>

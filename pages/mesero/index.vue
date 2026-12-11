@@ -17,6 +17,7 @@ const cancelable = (e: string) => ['recibido', 'confirmado', 'en_preparacion'].i
 <template>
   <main class="mx-auto max-w-3xl space-y-3 p-4">
     <CabeceraPersonal titulo="Mis mesas" />
+    <AvisosMesa />
     <CanjeClub />
     <p v-if="sinConexion" class="rounded-2xl bg-naranja/25 p-2 text-sm font-bold">Sin conexión: los datos pueden estar desactualizados.</p>
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-2 text-sm text-tomate">{{ error }}</p>
