@@ -9,6 +9,7 @@ const props = defineProps<{
   valores: number[];
   /** Colores por barra; si falta usa el color de la marca. */
   colores?: string[];
+  color?: string;
   horizontal?: boolean;
   formato?: (n: number) => string;
 }>();
@@ -18,8 +19,8 @@ const datos = computed(() => ({
   datasets: [
     {
       data: props.valores,
-      backgroundColor: props.colores ?? '#b45309',
-      borderRadius: 4,
+      backgroundColor: props.colores ?? props.color ?? '#d6246e',
+      borderRadius: 8,
       maxBarThickness: 36,
     },
   ],

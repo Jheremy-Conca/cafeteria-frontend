@@ -73,25 +73,25 @@ async function rotar(m: Mesa) {
 <template>
   <main class="mx-auto max-w-4xl space-y-4 p-6">
     <div class="flex items-center">
-      <h1 class="text-2xl font-black">Mesas y QR</h1>
-      <NuxtLink to="/admin/mesas/imprimir" class="ml-auto rounded bg-stone-900 px-4 py-2 text-sm text-white">
+      <h1 class="titulo text-3xl">Mesas y QR</h1>
+      <NuxtLink to="/admin/mesas/imprimir" class="ml-auto rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-4 py-2 text-sm text-white">
         Imprimir QR
       </NuxtLink>
     </div>
-    <p v-if="error" class="rounded bg-red-100 p-2 text-sm text-red-700">{{ error }}</p>
+    <p v-if="error" class="rounded-2xl bg-tomate/10 p-2 text-sm text-tomate">{{ error }}</p>
 
     <section v-if="sinMesero.length" class="flex flex-wrap items-center gap-2 rounded-xl bg-amber-100 p-3 text-sm">
       <span><b>{{ sinMesero.length }}</b> mesas activas sin mesero. Asignarlas a</span>
-      <select v-model="masivo" class="rounded border bg-white p-1">
+      <select v-model="masivo" class="rounded-xl bg-white ring-1 ring-tinta/10 p-1">
         <option value="" disabled>Elegir mesero</option>
         <option v-for="x in meseros" :key="x.id" :value="x.id">{{ x.nombre }}</option>
       </select>
-      <button class="rounded bg-stone-900 px-3 py-1 text-white disabled:opacity-40" :disabled="!masivo" @click="asignarSinMesero">Asignar</button>
+      <button class="rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-3 py-1 text-white disabled:opacity-40" :disabled="!masivo" @click="asignarSinMesero">Asignar</button>
       <NuxtLink v-if="!meseros.length" to="/admin/personal" class="underline">Primero agrega meseros</NuxtLink>
     </section>
 
     <div class="grid gap-3 sm:grid-cols-3">
-      <article v-for="m in mesas" :key="m.id" class="rounded-xl bg-white p-4" :class="{ 'opacity-50': !m.activa }">
+      <article v-for="m in mesas" :key="m.id" class="rounded-3xl bg-white p-4 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5" :class="{ 'opacity-50': !m.activa }">
         <div class="flex items-center">
           <h2 class="text-lg font-black">Mesa {{ m.numero }}</h2>
           <label class="ml-auto flex items-center gap-1 text-sm">
@@ -103,18 +103,18 @@ async function rotar(m: Mesa) {
         <input
           :value="m.zona ?? ''"
           placeholder="Zona"
-          class="w-full rounded border p-1 text-sm"
+          class="w-full rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-1 text-sm"
           @change="guardar(m.id, { zona: ($event.target as HTMLInputElement).value || null })"
         />
         <select
           :value="m.mesero_id ?? ''"
-          class="mt-2 w-full rounded border p-1 text-sm"
+          class="mt-2 w-full rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-1 text-sm"
           @change="guardar(m.id, { meseroId: ($event.target as HTMLSelectElement).value || null })"
         >
           <option value="">Sin mesero</option>
           <option v-for="x in meseros" :key="x.id" :value="x.id">{{ x.nombre }}</option>
         </select>
-        <button class="mt-2 text-xs text-red-600" @click="rotar(m)">Rotar QR</button>
+        <button class="mt-2 text-xs text-tomate" @click="rotar(m)">Rotar QR</button>
       </article>
     </div>
   </main>

@@ -8,6 +8,7 @@ export default defineNuxtConfig({
     '/barra/**': { ssr: false },
     '/login': { ssr: false },
   },
+  spaLoadingTemplate: 'spa-loading-template.html',
   nitro: { preset: 'cloudflare_module' },
   runtimeConfig: {
     public: {

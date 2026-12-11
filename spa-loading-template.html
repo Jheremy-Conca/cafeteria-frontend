@@ -1,0 +1,19 @@
+<div id="carga-inicial" role="status" aria-live="polite">
+  <svg viewBox="0 0 120 120" width="96" height="96" fill="none" aria-hidden="true">
+    <g stroke="#f08a24" stroke-width="4" stroke-linecap="round">
+      <path class="v" d="M44 38c-6-6 6-10 0-18" />
+      <path class="v" style="animation-delay:.5s" d="M60 38c-6-6 6-10 0-18" />
+      <path class="v" style="animation-delay:1s" d="M76 38c-6-6 6-10 0-18" />
+    </g>
+    <path d="M26 50h62v22a24 24 0 0 1-24 24H50a24 24 0 0 1-24-24V50Z" fill="#f7f3ea" />
+    <path d="M88 56h6a10 10 0 0 1 0 20h-8" stroke="#f7f3ea" stroke-width="6" stroke-linecap="round" />
+    <ellipse cx="57" cy="50" rx="31" ry="5" fill="#f08a24" />
+  </svg>
+  <p>Cargando</p>
+</div>
+<style>
+  #carga-inicial { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #151515; color: #f7f3ea; font: 900 20px "Arial Black", Impact, system-ui, sans-serif; text-transform: uppercase; letter-spacing: -0.03em; }
+  #carga-inicial p { margin: 0; }
+  #carga-inicial .v { animation: v 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes v { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px); } }
+</style>

@@ -136,41 +136,41 @@ const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('e
 
 <template>
   <main class="mx-auto max-w-4xl space-y-6 p-6">
-    <h1 class="text-2xl font-black">Club de visitas</h1>
-    <p v-if="error" class="rounded bg-red-100 p-3 text-sm text-red-700">{{ error }}</p>
-    <p v-if="aviso" class="rounded bg-emerald-100 p-3 text-sm text-emerald-800">{{ aviso }}</p>
+    <h1 class="titulo text-3xl">Club de visitas</h1>
+    <p v-if="error" class="rounded-2xl bg-tomate/10 p-3 text-sm text-tomate">{{ error }}</p>
+    <p v-if="aviso" class="rounded-2xl bg-hoja/15 p-3 text-sm text-hoja">{{ aviso }}</p>
 
     <section class="grid gap-3 sm:grid-cols-3">
-      <div class="rounded-xl bg-white p-4 shadow-sm"><p class="text-sm text-stone-500">Clientes</p><p class="text-3xl font-black">{{ resumen.total }}</p></div>
-      <div class="rounded-xl bg-white p-4 shadow-sm"><p class="text-sm text-stone-500">Aceptan ofertas</p><p class="text-3xl font-black">{{ resumen.conConsentimiento }}</p></div>
-      <div class="rounded-xl bg-white p-4 shadow-sm"><p class="text-sm text-stone-500">Se dieron de baja</p><p class="text-3xl font-black">{{ resumen.bajas }}</p></div>
+      <div class="rounded-3xl bg-white p-4 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5"><p class="text-sm text-tinta/60">Clientes</p><p class="text-3xl font-black">{{ resumen.total }}</p></div>
+      <div class="rounded-3xl bg-white p-4 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5"><p class="text-sm text-tinta/60">Aceptan ofertas</p><p class="text-3xl font-black">{{ resumen.conConsentimiento }}</p></div>
+      <div class="rounded-3xl bg-white p-4 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5"><p class="text-sm text-tinta/60">Se dieron de baja</p><p class="text-3xl font-black">{{ resumen.bajas }}</p></div>
     </section>
 
-    <section class="rounded-xl bg-white p-5 shadow-sm">
+    <section class="rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
       <h2 class="font-black">Canjear código en caja</h2>
       <form class="mt-2 flex gap-2" @submit.prevent="canjear">
-        <input v-model="codigo" placeholder="Código del correo" class="flex-1 rounded border p-2 uppercase" />
-        <button class="rounded bg-stone-900 px-4 text-white">Canjear</button>
+        <input v-model="codigo" placeholder="Código del correo" class="flex-1 rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2 uppercase" />
+        <button class="rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-4 text-white">Canjear</button>
       </form>
-      <p v-if="canje" class="mt-2 rounded p-2 text-sm" :class="canje.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'">
+      <p v-if="canje" class="mt-2 rounded-2xl p-3 text-sm" :class="canje.ok ? 'bg-hoja/15 text-hoja' : 'bg-tomate/10 text-tomate'">
         {{ canje.ok ? 'Canjeado → ' : '' }}{{ canje.texto }}
       </p>
     </section>
 
     <section class="space-y-3">
       <h2 class="font-black">Campañas</h2>
-      <article v-for="c in campanas" :key="c.id" class="rounded-xl bg-white p-5 shadow-sm">
+      <article v-for="c in campanas" :key="c.id" class="rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
         <div class="flex items-start gap-3">
           <div class="flex-1">
             <h3 class="font-black">{{ c.nombre }}</h3>
-            <p class="text-sm text-stone-600">Clientes que no vienen hace {{ c.dias_inactivo }} días o más</p>
+            <p class="text-sm text-tinta/60">Clientes que no vienen hace {{ c.dias_inactivo }} días o más</p>
             <p class="mt-1 text-sm"><b>Asunto:</b> {{ c.asunto }}</p>
             <p class="text-sm"><b>Oferta:</b> {{ c.oferta }}</p>
           </div>
           <label class="flex items-center gap-1 text-sm"><input type="checkbox" :checked="c.activa" @change="alternar(c)" /> Activa</label>
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-2">
-          <button class="rounded border px-3 py-1.5 text-sm" @click="verDestinatarios(c)">Ver a quién se enviaría</button>
+          <button class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja px-3 py-1.5 text-sm" @click="verDestinatarios(c)">Ver a quién se enviaría</button>
           <button
             class="rounded bg-tomate px-3 py-1.5 text-sm font-bold text-white disabled:opacity-40"
             :disabled="!c.activa || enviando === c.id || vistas[c.id]?.total === 0"
@@ -178,36 +178,36 @@ const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('e
           >
             {{ enviando === c.id ? 'Enviando…' : 'Enviar ahora' }}
           </button>
-          <span v-if="vistas[c.id]" class="text-sm text-stone-600">
+          <span v-if="vistas[c.id]" class="text-sm text-tinta/60">
             {{ vistas[c.id].total }} clientes{{ vistas[c.id].total > vistas[c.id].limite ? ` (se envían ${vistas[c.id].limite} por vez)` : '' }}
           </span>
         </div>
         <ul v-if="vistas[c.id]?.clientes.length" class="mt-2 divide-y text-sm">
           <li v-for="x in vistas[c.id].clientes" :key="x.id" class="flex gap-2 py-1">
-            <span>{{ x.nombre }}</span><span class="text-stone-500">{{ x.correo }}</span>
-            <span class="ml-auto text-stone-500">último pedido {{ fecha(x.ultimoPedido) }}</span>
+            <span>{{ x.nombre }}</span><span class="text-tinta/60">{{ x.correo }}</span>
+            <span class="ml-auto text-tinta/60">último pedido {{ fecha(x.ultimoPedido) }}</span>
           </li>
         </ul>
       </article>
-      <p v-if="!campanas.length" class="text-sm text-stone-500">Aún no hay campañas.</p>
+      <p v-if="!campanas.length" class="text-sm text-tinta/60">Aún no hay campañas.</p>
 
-      <form class="grid gap-2 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2" @submit.prevent="crear">
+      <form class="grid gap-2 rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5 sm:grid-cols-2" @submit.prevent="crear">
         <h3 class="font-black sm:col-span-2">Nueva campaña</h3>
-        <input v-model="nueva.nombre" placeholder="Nombre (solo para ti)" class="rounded border p-2" />
-        <label class="flex items-center gap-2 text-sm">Sin venir hace <input v-model.number="nueva.diasInactivo" type="number" min="7" max="365" class="w-20 rounded border p-2" /> días</label>
-        <input v-model="nueva.asunto" placeholder="Asunto del correo" class="rounded border p-2 sm:col-span-2" />
-        <input v-model="nueva.oferta" placeholder="Oferta (ej.: Un postre de cortesía con tu próxima bebida)" class="rounded border p-2 sm:col-span-2" />
-        <button class="rounded bg-stone-900 p-2 text-white sm:col-span-2">Crear campaña</button>
+        <input v-model="nueva.nombre" placeholder="Nombre (solo para ti)" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2" />
+        <label class="flex items-center gap-2 text-sm">Sin venir hace <input v-model.number="nueva.diasInactivo" type="number" min="7" max="365" class="w-20 rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2" /> días</label>
+        <input v-model="nueva.asunto" placeholder="Asunto del correo" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2 sm:col-span-2" />
+        <input v-model="nueva.oferta" placeholder="Oferta (ej.: Un postre de cortesía con tu próxima bebida)" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2 sm:col-span-2" />
+        <button class="rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 p-2 text-white sm:col-span-2">Crear campaña</button>
       </form>
     </section>
 
-    <section class="rounded-xl bg-white p-5 shadow-sm">
+    <section class="rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
       <h2 class="font-black">Clientes</h2>
       <table class="mt-2 w-full text-left text-sm">
-        <thead class="text-stone-500"><tr><th class="py-1">Nombre</th><th>Visitas</th><th>Último pedido</th><th>Ofertas</th></tr></thead>
+        <thead class="text-tinta/60"><tr><th class="py-1">Nombre</th><th>Visitas</th><th>Último pedido</th><th>Ofertas</th></tr></thead>
         <tbody>
           <tr v-for="c in clientes" :key="c.id" class="border-t">
-            <td class="py-1">{{ c.nombre }}<span v-if="c.correo" class="block text-xs text-stone-500">{{ c.correo }}</span></td>
+            <td class="py-1">{{ c.nombre }}<span v-if="c.correo" class="block text-xs text-tinta/60">{{ c.correo }}</span></td>
             <td>{{ c.visitas }}</td>
             <td>{{ fecha(c.ultimoPedido) }}</td>
             <td>{{ c.baja ? 'Baja' : c.aceptaOfertas ? 'Sí' : 'No' }}</td>

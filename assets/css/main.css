@@ -1,14 +1,38 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-/* Paleta provisional de la marca: se cambia aquí cuando haya identidad definitiva. */
+/* Paleta viva: rosa, verde hoja y naranja sobre crema y tinta. Se ajusta aquí cuando haya identidad definitiva. */
 @theme {
   --color-tomate: #d6246e;
   --color-hoja: #4c7a1f;
   --color-naranja: #f08a24;
   --color-tinta: #151515;
   --color-crema: #f7f3ea;
+  --color-cafe: #8f1648;
+  --color-leche: #fffdf8;
   --font-display: "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif;
+  --animate-vapor: vapor 2.4s ease-in-out infinite;
+  --animate-flota: flota 6s ease-in-out infinite;
+  --animate-entra: entra 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vapor {
+  0% { opacity: 0; transform: translateY(6px) scaleX(0.9); }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-14px) scaleX(1.1); }
+}
+@keyframes flota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes entra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tailwind 4 pinta los bordes con el color del texto; aquí se suavizan. */
+@layer base {
+  *, ::before, ::after { border-color: rgb(21 21 21 / 0.1); }
 }
 
 body {
@@ -23,4 +47,27 @@ body {
   text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 0.95;
+}
+
+/* Textura suave de granos para fondos oscuros: va en una capa encima para no pisar el degradado. */
+@layer components {
+  .granos { position: relative; }
+  .granos::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 20% 20%, rgb(255 255 255 / 0.05) 0 2px, transparent 3px),
+      radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.04) 0 3px, transparent 4px);
+    background-size: 46px 46px, 72px 72px;
+  }
+}
+
+/* Transición entre páginas. */
+.pagina-enter-active, .pagina-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+.pagina-enter-from { opacity: 0; transform: translateY(8px); }
+.pagina-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

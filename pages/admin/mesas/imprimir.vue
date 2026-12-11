@@ -22,7 +22,7 @@ onMounted(async () => {
 
 <template>
   <main class="p-6">
-    <button class="mb-4 rounded bg-stone-900 px-4 py-2 text-white print:hidden" @click="imprimir">
+    <button class="mb-4 rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-4 py-2 text-white print:hidden" @click="imprimir">
       Imprimir
     </button>
     <div class="grid grid-cols-3 gap-6">
@@ -34,7 +34,7 @@ onMounted(async () => {
         <p class="text-sm uppercase tracking-wide">Escanea y pide</p>
         <div class="mx-auto my-2 w-40" v-html="qrs[m.id]" />
         <p class="text-3xl font-black">Mesa {{ m.numero }}</p>
-        <p v-if="m.zona" class="text-sm text-stone-600">{{ m.zona }}</p>
+        <p v-if="m.zona" class="text-sm text-tinta/60">{{ m.zona }}</p>
       </section>
     </div>
   </main>

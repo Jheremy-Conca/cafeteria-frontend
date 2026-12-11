@@ -59,17 +59,17 @@ async function cambiar(p: Persona, cambios: object) {
 
 <template>
   <main class="mx-auto max-w-3xl space-y-6 p-6">
-    <h1 class="text-2xl font-black">Personal</h1>
-    <p v-if="error" class="rounded bg-red-100 p-3 text-sm text-red-700">{{ error }}</p>
+    <h1 class="titulo text-3xl">Personal</h1>
+    <p v-if="error" class="rounded-2xl bg-tomate/10 p-3 text-sm text-tomate">{{ error }}</p>
 
-    <section class="rounded-xl bg-white p-5 shadow-sm">
+    <section class="rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
       <ul class="divide-y">
         <li v-for="p in personas" :key="p.id" class="flex flex-wrap items-center gap-3 py-2" :class="{ 'opacity-50': !p.activo }">
           <div class="flex-1">
             <p class="font-bold">{{ p.nombre }}</p>
-            <p class="text-xs text-stone-500">{{ p.correo ?? 'sin correo visible' }}</p>
+            <p class="text-xs text-tinta/60">{{ p.correo ?? 'sin correo visible' }}</p>
           </div>
-          <select :value="p.rol" class="rounded border p-1 text-sm" @change="cambiar(p, { rol: ($event.target as HTMLSelectElement).value })">
+          <select :value="p.rol" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-1 text-sm" @change="cambiar(p, { rol: ($event.target as HTMLSelectElement).value })">
             <option v-for="(t, r) in ETIQUETA" :key="r" :value="r">{{ t }}</option>
           </select>
           <label class="flex items-center gap-1 text-sm">
@@ -78,19 +78,19 @@ async function cambiar(p: Persona, cambios: object) {
           </label>
         </li>
       </ul>
-      <p v-if="!personas.length" class="text-sm text-stone-500">Aún no hay personal.</p>
+      <p v-if="!personas.length" class="text-sm text-tinta/60">Aún no hay personal.</p>
     </section>
 
-    <form class="grid gap-2 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2" @submit.prevent="crear">
+    <form class="grid gap-2 rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5 sm:grid-cols-2" @submit.prevent="crear">
       <h2 class="font-black sm:col-span-2">Agregar persona</h2>
-      <input v-model="nuevo.nombre" placeholder="Nombre" class="rounded border p-2" />
-      <select v-model="nuevo.rol" class="rounded border p-2">
+      <input v-model="nuevo.nombre" placeholder="Nombre" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2" />
+      <select v-model="nuevo.rol" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2">
         <option v-for="(t, r) in ETIQUETA" :key="r" :value="r">{{ t }}</option>
       </select>
-      <input v-model="nuevo.correo" type="email" placeholder="Correo (para iniciar sesión)" class="rounded border p-2" />
-      <input v-model="nuevo.password" type="text" placeholder="Contraseña inicial (mín. 8)" class="rounded border p-2" autocomplete="off" />
-      <button class="rounded bg-stone-900 p-2 text-white sm:col-span-2">Crear</button>
-      <p class="text-xs text-stone-500 sm:col-span-2">Entrégale esta contraseña en persona. Puede iniciar sesión en /login.</p>
+      <input v-model="nuevo.correo" type="email" placeholder="Correo (para iniciar sesión)" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2" />
+      <input v-model="nuevo.password" type="text" placeholder="Contraseña inicial (mín. 8)" class="rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2" autocomplete="off" />
+      <button class="rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 p-2 text-white sm:col-span-2">Crear</button>
+      <p class="text-xs text-tinta/60 sm:col-span-2">Entrégale esta contraseña en persona. Puede iniciar sesión en /login.</p>
     </form>
   </main>
 </template>
