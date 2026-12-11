@@ -61,6 +61,12 @@ export function usePedidosEnVivo() {
   const cobrarEnCaja = (id: string) =>
     sinRepetir(id, () => api(`/pedidos/${id}/pago-caja`, { method: 'POST', auth: true }), 'No se pudo registrar el cobro');
 
+  const confirmarPago = (id: string) =>
+    sinRepetir(id, () => api(`/pedidos/${id}/confirmar-pago`, { method: 'POST', auth: true }), 'No se pudo confirmar el pago');
+
+  const rechazarPago = (id: string) =>
+    sinRepetir(id, () => api(`/pedidos/${id}/rechazar-pago`, { method: 'POST', auth: true }), 'No se pudo marcar el pago');
+
   onMounted(() => {
     cargar();
     const canal = useSupabase()
@@ -81,5 +87,5 @@ export function usePedidosEnVivo() {
     });
   });
 
-  return { pedidos, sinConexion, error, ocupados, cargando, cambiar, cobrarEnCaja, recargar: cargar };
+  return { pedidos, sinConexion, error, ocupados, cargando, cambiar, cobrarEnCaja, confirmarPago, rechazarPago, recargar: cargar };
 }

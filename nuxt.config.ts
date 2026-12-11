@@ -14,6 +14,7 @@ export default defineNuxtConfig({
     public: {
       // Valores públicos: se toman al compilar y NUXT_PUBLIC_* puede sobrescribirlos al ejecutar.
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? '',
+      yapeNumero: process.env.NUXT_PUBLIC_YAPE_NUMERO ?? '987485261',
       nombreLocal: process.env.NUXT_PUBLIC_NOMBRE_LOCAL ?? 'Café Central',
       apiUrl: process.env.NUXT_PUBLIC_API_URL ?? '',
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL ?? '',

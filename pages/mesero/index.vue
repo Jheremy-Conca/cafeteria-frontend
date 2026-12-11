@@ -1,8 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'personal' });
-const { pedidos, sinConexion, error, ocupados, cargando, cambiar, cobrarEnCaja } = usePedidosEnVivo();
+const { pedidos, sinConexion, error, ocupados, cargando, cambiar, cobrarEnCaja, confirmarPago, rechazarPago } = usePedidosEnVivo();
 
 const pagado = (p: PedidoStaff) => p.payments.some((x) => x.estado === 'pagado');
+const porConfirmar = (p: PedidoStaff) => p.payments.find((x) => x.estado === 'pendiente' && x.metodo !== 'caja');
 const SIGUIENTE: Record<string, { estado: string; texto: string } | undefined> = {
   recibido: { estado: 'confirmado', texto: 'Confirmar' },
   listo: { estado: 'servido', texto: 'Servir' },
@@ -34,6 +35,15 @@ const cancelable = (e: string) => ['recibido', 'confirmado', 'en_preparacion'].i
         <li v-for="i in p.order_items" :key="i.id">{{ i.cantidad }} × {{ i.products?.nombre }}</li>
       </ul>
       <p v-if="p.nota" class="mb-2 text-sm italic">“{{ p.nota }}”</p>
+      <div v-if="!pagado(p) && porConfirmar(p)" class="mb-2 rounded-2xl bg-naranja/25 p-3 text-sm">
+        <p class="font-bold">
+          Dice que pagó {{ soles(p.total) }} por {{ porConfirmar(p)!.metodo === 'yape' ? 'Yape' : 'Plin' }}. Revisa que el dinero llegó a tu celular.
+        </p>
+        <div class="mt-2 flex gap-2">
+          <button :disabled="ocupados.includes(p.id)" class="rounded-xl bg-hoja px-3 py-1 font-bold text-white transition active:scale-95 disabled:opacity-40" @click="confirmarPago(p.id)">Sí llegó</button>
+          <button :disabled="ocupados.includes(p.id)" class="rounded-xl bg-white px-3 py-1 text-tomate ring-1 ring-tinta/10 transition active:scale-95 disabled:opacity-40" @click="rechazarPago(p.id)">No llegó</button>
+        </div>
+      </div>
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-bold">{{ soles(p.total) }}</span>
         <span class="text-xs" :class="pagado(p) ? 'text-hoja' : 'text-tinta/60'">{{ pagado(p) ? 'Pagado' : 'Sin pagar' }}</span>
