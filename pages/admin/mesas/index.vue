@@ -7,15 +7,24 @@ interface Mesa {
   zona: string | null;
   token: string;
   activa: boolean;
+  mesero_id: string | null;
+}
+interface Mesero {
+  id: string;
+  nombre: string;
 }
 
 const mesas = ref<Mesa[]>([]);
 const qrs = ref<Record<string, string>>({});
+const meseros = ref<Mesero[]>([]);
 const error = ref('');
+const masivo = ref('');
 
 async function cargar() {
   try {
     mesas.value = await api<Mesa[]>('/mesas', { auth: true });
+    const personal = await api<{ id: string; nombre: string; rol: string; activo: boolean }[]>('/personal', { auth: true });
+    meseros.value = personal.filter((p) => p.rol === 'mesero' && p.activo);
     for (const m of mesas.value) qrs.value[m.id] = await qrSvg(m.token);
   } catch {
     error.value = 'No se pudieron cargar las mesas';
@@ -30,6 +39,23 @@ async function guardar(id: string, cambios: object) {
     await cargar();
   } catch {
     error.value = 'No se pudo guardar el cambio';
+  }
+}
+
+const sinMesero = computed(() => mesas.value.filter((m) => m.activa && !m.mesero_id));
+
+/** Asigna de una vez todas las mesas activas que aún no tienen mesero. */
+async function asignarSinMesero() {
+  if (!masivo.value) return;
+  error.value = '';
+  try {
+    for (const m of sinMesero.value) {
+      await api(`/mesas/${m.id}`, { method: 'PATCH', auth: true, body: { meseroId: masivo.value } });
+    }
+    masivo.value = '';
+    await cargar();
+  } catch {
+    error.value = 'No se pudieron asignar todas las mesas';
   }
 }
 
@@ -54,6 +80,16 @@ async function rotar(m: Mesa) {
     </div>
     <p v-if="error" class="rounded bg-red-100 p-2 text-sm text-red-700">{{ error }}</p>
 
+    <section v-if="sinMesero.length" class="flex flex-wrap items-center gap-2 rounded-xl bg-amber-100 p-3 text-sm">
+      <span><b>{{ sinMesero.length }}</b> mesas activas sin mesero. Asignarlas a</span>
+      <select v-model="masivo" class="rounded border bg-white p-1">
+        <option value="" disabled>Elegir mesero</option>
+        <option v-for="x in meseros" :key="x.id" :value="x.id">{{ x.nombre }}</option>
+      </select>
+      <button class="rounded bg-stone-900 px-3 py-1 text-white disabled:opacity-40" :disabled="!masivo" @click="asignarSinMesero">Asignar</button>
+      <NuxtLink v-if="!meseros.length" to="/admin/personal" class="underline">Primero agrega meseros</NuxtLink>
+    </section>
+
     <div class="grid gap-3 sm:grid-cols-3">
       <article v-for="m in mesas" :key="m.id" class="rounded-xl bg-white p-4" :class="{ 'opacity-50': !m.activa }">
         <div class="flex items-center">
@@ -70,6 +106,14 @@ async function rotar(m: Mesa) {
           class="w-full rounded border p-1 text-sm"
           @change="guardar(m.id, { zona: ($event.target as HTMLInputElement).value || null })"
         />
+        <select
+          :value="m.mesero_id ?? ''"
+          class="mt-2 w-full rounded border p-1 text-sm"
+          @change="guardar(m.id, { meseroId: ($event.target as HTMLSelectElement).value || null })"
+        >
+          <option value="">Sin mesero</option>
+          <option v-for="x in meseros" :key="x.id" :value="x.id">{{ x.nombre }}</option>
+        </select>
         <button class="mt-2 text-xs text-red-600" @click="rotar(m)">Rotar QR</button>
       </article>
     </div>

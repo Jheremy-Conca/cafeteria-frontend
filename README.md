@@ -49,3 +49,8 @@ El nombre del local se cambia con `NUXT_PUBLIC_NOMBRE_LOCAL` y los colores en `a
 - `/admin/club`: clientes, campañas de reactivación (vista previa de destinatarios y envío) y canje de códigos en caja.
 - `/baja`: página pública a la que lleva el enlace del correo; pide confirmar antes de darse de baja.
 - `shared/index.ts` es copia de `cafeteria-backend/src/shared/index.ts`: copiar de nuevo si cambia.
+
+## Personal y mesas
+
+- `/admin/personal`: crear meseros, barra y administradores (usuario + ficha), cambiar rol y desactivar.
+- `/admin/mesas`: cada mesa tiene su selector de mesero, y un aviso permite asignar de una vez todas las mesas activas sin mesero. Sin mesero asignado, el panel `/mesero` queda vacío.
