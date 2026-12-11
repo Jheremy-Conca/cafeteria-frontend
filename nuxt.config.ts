@@ -4,6 +4,8 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   routeRules: {
     '/admin/**': { ssr: false },
+    '/mesero/**': { ssr: false },
+    '/barra/**': { ssr: false },
     '/login': { ssr: false },
   },
   nitro: { preset: 'cloudflare_module' },

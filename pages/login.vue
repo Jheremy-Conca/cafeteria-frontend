@@ -13,7 +13,12 @@ async function entrar() {
   });
   cargando.value = false;
   if (e) error.value = 'Correo o contraseña incorrectos';
-  else await navigateTo('/admin');
+  else {
+    const sb = useSupabase();
+    const { data: u } = await sb.auth.getUser();
+    const { data: fila } = await sb.from('staff').select('rol').eq('id', u.user?.id ?? '').maybeSingle();
+    await navigateTo(fila?.rol === 'mesero' ? '/mesero' : fila?.rol === 'barra' ? '/barra' : '/admin');
+  }
 }
 </script>
 

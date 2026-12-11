@@ -15,6 +15,7 @@ interface Categoria {
 
 const token = useRoute().params.token as string;
 const carrito = useCarritoStore();
+if (import.meta.client) carrito.usarMesa(token);
 
 const { data: mesa, error: errorMesa } = await useAsyncData(`mesa-${token}`, () =>
   api<{ numero: number; zona: string | null }>(`/mesas/token/${encodeURIComponent(token)}`),
@@ -76,12 +77,23 @@ const visibles = computed(() =>
         </ul>
       </section>
 
-      <div v-if="carrito.lineas.length" class="fixed inset-x-0 bottom-0 bg-stone-900 p-4 text-white">
+      <NuxtLink
+        v-if="carrito.ultimoPedidoId && !carrito.lineas.length"
+        :to="`/m/${token}/pedido/${carrito.ultimoPedidoId}`"
+        class="mx-3 mb-3 block rounded-xl bg-emerald-200 p-3 text-center font-bold"
+      >
+        Ver el estado de tu pedido
+      </NuxtLink>
+      <NuxtLink
+        v-if="carrito.lineas.length"
+        :to="`/m/${token}/carrito`"
+        class="fixed inset-x-0 bottom-0 bg-stone-900 p-4 text-white"
+      >
         <div class="mx-auto flex max-w-md items-center justify-between font-bold">
-          <span>{{ carrito.lineas.reduce((n, l) => n + l.cantidad, 0) }} productos</span>
+          <span>Ver pedido · {{ carrito.cantidad }} productos</span>
           <span>{{ soles(carrito.total) }}</span>
         </div>
-      </div>
+      </NuxtLink>
     </template>
   </main>
 </template>
