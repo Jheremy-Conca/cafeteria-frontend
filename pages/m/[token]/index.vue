@@ -15,6 +15,7 @@ interface Categoria {
 
 const token = useRoute().params.token as string;
 const carrito = useCarritoStore();
+const { public: cfg } = useRuntimeConfig();
 if (import.meta.client) carrito.usarMesa(token);
 
 const { data: mesa, error: errorMesa } = await useAsyncData(`mesa-${token}`, () =>
@@ -24,55 +25,85 @@ const { data: carta } = await useAsyncData('carta', () => api<Categoria[]>('/men
 
 const activa = ref<string | null>(null);
 const visibles = computed(() =>
-  (carta.value ?? []).filter((c) => !activa.value || c.id === activa.value),
+  (carta.value ?? []).map((c, i) => ({ ...c, tono: tonoDe(i) })).filter((c) => !activa.value || c.id === activa.value),
 );
+const pastillas = computed(() => (carta.value ?? []).map((c, i) => ({ id: c.id, nombre: c.nombre, tono: tonoDe(i) })));
+const enCarrito = (id: string) => carrito.lineas.find((l) => l.productoId === id)?.cantidad ?? 0;
 </script>
 
 <template>
-  <main class="mx-auto max-w-md pb-24">
+  <main class="mx-auto max-w-md pb-28">
     <p v-if="errorMesa" class="p-6 text-center">Este QR no es válido. Pide ayuda al personal.</p>
     <template v-else>
-      <header class="bg-amber-300 p-6">
-        <p class="text-sm font-bold uppercase">Mesa {{ mesa?.numero }}</p>
-        <h1 class="text-3xl font-black">Carta</h1>
+      <header class="flex items-center justify-between px-4 pt-5">
+        <span class="titulo text-xl">{{ cfg.nombreLocal }}</span>
+        <span class="titulo rounded-2xl bg-tinta px-3 py-2 text-center text-xs text-white">
+          Mesa<br /><span class="text-xl">{{ mesa?.numero }}</span>
+        </span>
       </header>
 
-      <nav class="flex gap-2 overflow-x-auto p-3">
+      <!-- Club -->
+      <section class="mx-4 mt-5 rounded-3xl bg-hoja p-5 text-white">
+        <p class="text-xs font-bold uppercase opacity-80">Club de visitas</p>
+        <h2 class="titulo mt-1 text-4xl">Súmate<br />al club</h2>
+        <p class="mt-2 text-sm opacity-90">Deja tu correo al pedir y te avisamos de ofertas para volver.</p>
+        <NuxtLink
+          :to="`/m/${token}/carrito`"
+          class="mt-4 inline-block rounded-full bg-white px-4 py-2 text-sm font-bold text-hoja"
+        >
+          Sumarme al pedir
+        </NuxtLink>
+      </section>
+
+      <h2 class="titulo mx-4 mb-3 mt-8 text-3xl">Para pedir</h2>
+
+      <nav class="flex gap-2 overflow-x-auto px-4 pb-3">
         <button
-          class="whitespace-nowrap rounded-full px-4 py-1 text-sm font-bold"
-          :class="!activa ? 'bg-stone-900 text-white' : 'bg-stone-200'"
+          class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold"
+          :class="!activa ? 'bg-tinta text-white' : 'bg-white text-tinta'"
           @click="activa = null"
         >
           Todo
         </button>
         <button
-          v-for="c in carta"
+          v-for="c in pastillas"
           :key="c.id"
-          class="whitespace-nowrap rounded-full px-4 py-1 text-sm font-bold"
-          :class="activa === c.id ? 'bg-stone-900 text-white' : 'bg-stone-200'"
+          class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold"
+          :class="activa === c.id ? c.tono.pastilla : 'bg-white text-tinta'"
           @click="activa = c.id"
         >
           {{ c.nombre }}
         </button>
       </nav>
 
-      <section v-for="c in visibles" :key="c.id" class="px-3 pb-4">
-        <h2 class="mb-2 text-xl font-black">{{ c.nombre }}</h2>
-        <ul class="space-y-2">
-          <li v-for="p in c.products" :key="p.id" class="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-            <img v-if="p.foto_url" :src="p.foto_url" :alt="p.nombre" class="size-16 rounded-lg object-cover" />
-            <div class="flex-1">
-              <p class="font-bold">{{ p.nombre }}</p>
-              <p v-if="p.descripcion" class="text-xs text-stone-500">{{ p.descripcion }}</p>
-              <p class="text-sm">{{ soles(p.precio) }}</p>
+      <section v-for="c in visibles" :key="c.id" class="px-4 pb-4">
+        <h3 class="titulo mb-3 mt-4 text-xl">{{ c.nombre }}</h3>
+        <ul class="grid grid-cols-2 gap-3">
+          <li v-for="p in c.products" :key="p.id" class="flex flex-col rounded-3xl p-3" :class="[c.tono.fondo, c.tono.texto, p.agotado && 'opacity-50']">
+            <div class="mx-auto size-24 overflow-hidden rounded-full bg-white/25">
+              <img v-if="p.foto_url" :src="p.foto_url" :alt="p.nombre" class="size-full object-cover" />
+              <span v-else class="titulo flex size-full items-center justify-center text-4xl opacity-60">{{ p.nombre.charAt(0) }}</span>
             </div>
-            <button
-              :disabled="p.agotado"
-              class="rounded-full bg-stone-900 px-3 py-1 text-sm text-white disabled:bg-stone-300"
-              @click="carrito.agregar({ productoId: p.id, nombre: p.nombre, precio: p.precio })"
-            >
-              {{ p.agotado ? 'Agotado' : 'Agregar' }}
-            </button>
+            <h4 class="titulo mt-3 text-base">{{ p.nombre }}</h4>
+            <p v-if="p.descripcion" class="mt-1 text-xs opacity-80">{{ p.descripcion }}</p>
+            <div class="mt-auto flex items-end justify-between pt-3">
+              <span class="text-sm font-bold">{{ soles(p.precio) }}</span>
+              <button
+                :disabled="p.agotado"
+                :aria-label="`Agregar ${p.nombre}`"
+                class="relative flex size-9 items-center justify-center rounded-full text-xl font-black disabled:opacity-60"
+                :class="c.tono.boton"
+                @click="carrito.agregar({ productoId: p.id, nombre: p.nombre, precio: p.precio })"
+              >
+                {{ p.agotado ? '×' : '+' }}
+                <span
+                  v-if="enCarrito(p.id)"
+                  class="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-tinta text-[11px] text-white"
+                >
+                  {{ enCarrito(p.id) }}
+                </span>
+              </button>
+            </div>
           </li>
         </ul>
       </section>
@@ -80,17 +111,13 @@ const visibles = computed(() =>
       <NuxtLink
         v-if="carrito.ultimoPedidoId && !carrito.lineas.length"
         :to="`/m/${token}/pedido/${carrito.ultimoPedidoId}`"
-        class="mx-3 mb-3 block rounded-xl bg-emerald-200 p-3 text-center font-bold"
+        class="titulo mx-4 mb-3 block rounded-3xl bg-tinta p-4 text-center text-white"
       >
         Ver el estado de tu pedido
       </NuxtLink>
-      <NuxtLink
-        v-if="carrito.lineas.length"
-        :to="`/m/${token}/carrito`"
-        class="fixed inset-x-0 bottom-0 bg-stone-900 p-4 text-white"
-      >
-        <div class="mx-auto flex max-w-md items-center justify-between font-bold">
-          <span>Ver pedido · {{ carrito.cantidad }} productos</span>
+      <NuxtLink v-if="carrito.lineas.length" :to="`/m/${token}/carrito`" class="fixed inset-x-0 bottom-0 p-3">
+        <div class="mx-auto flex max-w-md items-center justify-between rounded-full bg-naranja px-5 py-4 font-black text-tinta shadow-lg">
+          <span class="titulo text-base">Ver pedido · {{ carrito.cantidad }}</span>
           <span>{{ soles(carrito.total) }}</span>
         </div>
       </NuxtLink>

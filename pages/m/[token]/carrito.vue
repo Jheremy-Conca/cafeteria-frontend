@@ -41,48 +41,50 @@ async function enviar() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-md space-y-4 p-4 pb-24">
-    <NuxtLink :to="`/m/${token}`" class="text-sm underline">← Volver a la carta</NuxtLink>
-    <h1 class="text-2xl font-black">Tu pedido</h1>
+  <main class="mx-auto max-w-md space-y-4 p-4 pb-40">
+    <NuxtLink :to="`/m/${token}`" class="text-sm font-bold underline">← Volver a la carta</NuxtLink>
+    <h1 class="titulo text-5xl">Tu <span class="text-tomate">pedido</span></h1>
     <p v-if="!carrito.lineas.length" class="text-stone-500">Aún no agregaste nada.</p>
 
-    <ul class="divide-y rounded-xl bg-white">
-      <li v-for="l in carrito.lineas" :key="l.productoId" class="flex items-center gap-2 p-3">
-        <span class="flex-1">{{ l.nombre }}</span>
-        <button class="size-7 rounded-full bg-stone-200" @click="carrito.cambiar(l.productoId, -1)">−</button>
-        <span class="w-5 text-center">{{ l.cantidad }}</span>
-        <button class="size-7 rounded-full bg-stone-200" @click="carrito.cambiar(l.productoId, 1)">+</button>
-        <span class="w-20 text-right">{{ soles(l.precio * l.cantidad) }}</span>
+    <ul class="space-y-2">
+      <li v-for="l in carrito.lineas" :key="l.productoId" class="flex items-center gap-2 rounded-2xl bg-white p-3">
+        <span class="flex-1 font-bold">{{ l.nombre }}</span>
+        <button class="size-8 rounded-full bg-crema font-black" @click="carrito.cambiar(l.productoId, -1)">−</button>
+        <span class="w-5 text-center font-bold">{{ l.cantidad }}</span>
+        <button class="size-8 rounded-full bg-tinta font-black text-white" @click="carrito.cambiar(l.productoId, 1)">+</button>
+        <span class="w-20 text-right text-sm font-bold">{{ soles(l.precio * l.cantidad) }}</span>
       </li>
     </ul>
 
-    <textarea v-model="nota" maxlength="300" placeholder="Nota para la cocina (opcional)" class="w-full rounded border p-2" />
+    <textarea v-model="nota" maxlength="300" placeholder="Nota para la cocina (opcional)" class="w-full rounded-2xl border-0 bg-white p-3" />
 
-    <details class="rounded-xl bg-white p-3">
-      <summary class="cursor-pointer font-bold">Club de visitas (opcional)</summary>
-      <div class="mt-2 space-y-2">
-        <input v-model="nombre" placeholder="Tu nombre" class="w-full rounded border p-2" />
-        <input v-model="correo" type="email" placeholder="Correo" class="w-full rounded border p-2" />
-        <label class="flex gap-2 text-xs">
+    <details class="rounded-3xl bg-hoja p-4 text-white">
+      <summary class="titulo cursor-pointer text-lg">Súmate al club (opcional)</summary>
+      <div class="mt-3 space-y-2 text-tinta">
+        <input v-model="nombre" placeholder="Tu nombre" class="w-full rounded-xl border-0 bg-white p-3" />
+        <input v-model="correo" type="email" placeholder="Correo" class="w-full rounded-xl border-0 bg-white p-3" />
+        <label class="flex gap-2 text-xs text-white">
           <input v-model="aceptaOfertas" type="checkbox" :disabled="!correo" />
           Acepto recibir ofertas por correo. Puedo darme de baja en cualquier momento.
         </label>
       </div>
     </details>
 
-    <p v-if="error" class="rounded bg-red-100 p-2 text-sm text-red-700">{{ error }}</p>
+    <p v-if="error" class="rounded-2xl bg-red-100 p-3 text-sm text-red-700">{{ error }}</p>
 
-    <div class="fixed inset-x-0 bottom-0 space-y-2 bg-white p-4 shadow-[0_-2px_8px_rgba(0,0,0,.1)]">
-      <div class="mx-auto flex max-w-md items-center justify-between font-black">
-        <span>Total</span><span>{{ soles(carrito.total) }}</span>
+    <div class="fixed inset-x-0 bottom-0 bg-tinta p-4 text-white">
+      <div class="mx-auto max-w-md space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="titulo text-lg">Total</span><span class="text-xl font-black">{{ soles(carrito.total) }}</span>
+        </div>
+        <button
+          :disabled="enviando || !carrito.lineas.length"
+          class="titulo block w-full rounded-full bg-naranja p-4 text-tinta disabled:opacity-40"
+          @click="enviar"
+        >
+          {{ enviando ? 'Enviando…' : 'Pedir y pagar en caja' }}
+        </button>
       </div>
-      <button
-        :disabled="enviando || !carrito.lineas.length"
-        class="mx-auto block w-full max-w-md rounded bg-stone-900 p-3 font-bold text-white disabled:opacity-40"
-        @click="enviar"
-      >
-        {{ enviando ? 'Enviando…' : 'Pedir y pagar en caja' }}
-      </button>
     </div>
   </main>
 </template>

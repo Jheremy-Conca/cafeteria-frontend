@@ -1,2 +1,26 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+/* Paleta provisional de la marca: se cambia aquí cuando haya identidad definitiva. */
+@theme {
+  --color-tomate: #d6246e;
+  --color-hoja: #4c7a1f;
+  --color-naranja: #f08a24;
+  --color-tinta: #151515;
+  --color-crema: #f7f3ea;
+  --font-display: "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-tinta);
+}
+
+/* Títulos de la parte del cliente: gruesos, en mayúsculas y apretados. */
+.titulo {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}

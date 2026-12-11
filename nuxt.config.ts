@@ -12,6 +12,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: '',
+      nombreLocal: 'Cafetería',
       apiUrl: '',
       supabaseUrl: '',
       supabaseKey: '',
