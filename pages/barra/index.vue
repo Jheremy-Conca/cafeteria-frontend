@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'personal' });
-const { pedidos, sinConexion, error, cambiar } = usePedidosEnVivo();
+const { pedidos, sinConexion, error, ocupados, cambiar } = usePedidosEnVivo();
 
 const cola = computed(() =>
   pedidos.value
@@ -35,7 +35,8 @@ const cola = computed(() =>
         </ul>
         <p v-if="p.nota" class="mb-2 text-sm italic">“{{ p.nota }}”</p>
         <button
-          class="w-full rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 p-2 text-white"
+          :disabled="ocupados.includes(p.id)"
+          class="w-full rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 p-2 text-white disabled:opacity-40"
           @click="cambiar(p.id, p.estado === 'confirmado' ? 'en_preparacion' : 'listo')"
         >
           {{ p.estado === 'confirmado' ? 'Empezar' : 'Marcar listo' }}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'personal' });
-const { pedidos, sinConexion, error, cambiar, cobrarEnCaja } = usePedidosEnVivo();
+const { pedidos, sinConexion, error, ocupados, cambiar, cobrarEnCaja } = usePedidosEnVivo();
 
 const pagado = (p: PedidoStaff) => p.payments.some((x) => x.estado === 'pagado');
 const SIGUIENTE: Record<string, { estado: string; texto: string } | undefined> = {
@@ -34,12 +34,12 @@ const cancelable = (e: string) => ['recibido', 'confirmado', 'en_preparacion'].i
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-bold">{{ soles(p.total) }}</span>
         <span class="text-xs" :class="pagado(p) ? 'text-hoja' : 'text-tinta/60'">{{ pagado(p) ? 'Pagado' : 'Sin pagar' }}</span>
-        <button v-if="!pagado(p)" class="ml-auto rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja px-3 py-1 text-sm" @click="cobrarEnCaja(p.id)">Cobrar en caja</button>
+        <button v-if="!pagado(p)" :disabled="ocupados.includes(p.id)" class="ml-auto rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja px-3 py-1 text-sm" @click="cobrarEnCaja(p.id)">Cobrar en caja</button>
         <button
           v-if="SIGUIENTE[p.estado]"
           class="rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-3 py-1 text-sm text-white disabled:opacity-40"
           :class="{ 'ml-auto': pagado(p) }"
-          :disabled="p.estado === 'servido' && !pagado(p)"
+          :disabled="ocupados.includes(p.id) || (p.estado === 'servido' && !pagado(p))"
           @click="cambiar(p.id, SIGUIENTE[p.estado]!.estado)"
         >
           {{ SIGUIENTE[p.estado]!.texto }}

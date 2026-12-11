@@ -14,6 +14,7 @@ export function usePedidosEnVivo() {
   const pedidos = ref<PedidoStaff[]>([]);
   const sinConexion = ref(false);
   const error = ref('');
+  const ocupados = ref<string[]>([]);
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   let respaldo: ReturnType<typeof setInterval> | undefined;
 
@@ -36,25 +37,26 @@ export function usePedidosEnVivo() {
   };
   const alPerder = () => (sinConexion.value = true);
 
-  async function cambiar(id: string, estado: string) {
+  /** Evita órdenes repetidas por doble toque mientras la anterior sigue en curso. */
+  async function sinRepetir(id: string, accion: () => Promise<unknown>, fallo: string) {
+    if (ocupados.value.includes(id)) return;
+    ocupados.value.push(id);
     error.value = '';
     try {
-      await api(`/pedidos/${id}/estado`, { method: 'PATCH', auth: true, body: { estado } });
+      await accion();
     } catch (e: any) {
-      error.value = e?.data?.message ?? 'No se pudo cambiar el estado';
+      error.value = e?.data?.message ?? fallo;
+    } finally {
+      ocupados.value = ocupados.value.filter((x) => x !== id);
     }
     await cargar();
   }
 
-  async function cobrarEnCaja(id: string) {
-    error.value = '';
-    try {
-      await api(`/pedidos/${id}/pago-caja`, { method: 'POST', auth: true });
-    } catch (e: any) {
-      error.value = e?.data?.message ?? 'No se pudo registrar el cobro';
-    }
-    await cargar();
-  }
+  const cambiar = (id: string, estado: string) =>
+    sinRepetir(id, () => api(`/pedidos/${id}/estado`, { method: 'PATCH', auth: true, body: { estado } }), 'No se pudo cambiar el estado');
+
+  const cobrarEnCaja = (id: string) =>
+    sinRepetir(id, () => api(`/pedidos/${id}/pago-caja`, { method: 'POST', auth: true }), 'No se pudo registrar el cobro');
 
   onMounted(() => {
     cargar();
@@ -76,5 +78,5 @@ export function usePedidosEnVivo() {
     });
   });
 
-  return { pedidos, sinConexion, error, cambiar, cobrarEnCaja, recargar: cargar };
+  return { pedidos, sinConexion, error, ocupados, cambiar, cobrarEnCaja, recargar: cargar };
 }
