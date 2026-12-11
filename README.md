@@ -42,7 +42,7 @@ Hacen falta los dos repos y un proyecto de Supabase (puede ser el gratuito de de
 4. Frontend: copiar `.env.example` a `.env`, completar `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_KEY` (clave anónima) y correr `pnpm install && pnpm dev` (puerto 3000).
 5. Abrir `http://localhost:3000/login` para el personal. Para la carta del cliente, copiar el token de una mesa desde `/admin/mesas` y abrir `http://localhost:3000/m/<token>`. Desde el celular, usar la IP de la computadora en lugar de `localhost` y ponerla en `NUXT_PUBLIC_SITE_URL` y `NUXT_PUBLIC_API_URL`.
 
-El nombre del local se cambia con `NUXT_PUBLIC_NOMBRE_LOCAL` y los colores en `assets/css/main.css`.
+El nombre del local se cambia con `NUXT_PUBLIC_NOMBRE_LOCAL`, el número de Yape/Plin que ve el cliente con `NUXT_PUBLIC_YAPE_NUMERO`, y los colores en `assets/css/main.css`.
 
 ## Club (fase 4)
 
