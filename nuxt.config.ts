@@ -11,11 +11,12 @@ export default defineNuxtConfig({
   nitro: { preset: 'cloudflare_module' },
   runtimeConfig: {
     public: {
-      siteUrl: '',
-      nombreLocal: 'Cafetería',
-      apiUrl: '',
-      supabaseUrl: '',
-      supabaseKey: '',
+      // Valores públicos: se toman al compilar y NUXT_PUBLIC_* puede sobrescribirlos al ejecutar.
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? '',
+      nombreLocal: process.env.NUXT_PUBLIC_NOMBRE_LOCAL ?? 'Cafetería',
+      apiUrl: process.env.NUXT_PUBLIC_API_URL ?? '',
+      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL ?? '',
+      supabaseKey: process.env.NUXT_PUBLIC_SUPABASE_KEY ?? '',
     },
   },
   app: {
