@@ -1,0 +1,21 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-01',
+  modules: ['@nuxt/ui', '@pinia/nuxt'],
+  css: ['~/assets/css/main.css'],
+  nitro: { preset: 'cloudflare_module' },
+  runtimeConfig: {
+    public: {
+      siteUrl: '',
+      apiUrl: '',
+      supabaseUrl: '',
+      supabaseKey: '',
+    },
+  },
+  app: {
+    head: {
+      htmlAttrs: { lang: 'es' },
+      title: 'Cafetería',
+      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+    },
+  },
+});
