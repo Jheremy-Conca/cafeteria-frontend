@@ -1,6 +1,74 @@
-# Cafetería · Web
+# Café Central · Web
 
-Pantallas de cliente, personal y administración (Nuxt). Se despliega en Cloudflare Workers.
+Aplicación web para una cafetería con mesas numeradas. Cada mesa tiene su QR: el cliente lo escanea, ve la carta, pide y paga desde su celular, sin crear cuenta. El personal trabaja en paneles en tiempo real y la administración ve cómo va el local.
+
+Este repositorio es la parte web (Nuxt). La API está en [cafeteria-backend](https://github.com/Jheremy-Conca/cafeteria-backend).
+
+<p align="center">
+  <img src="docs/img/cliente-carta.png" alt="Carta del cliente" width="230" />
+  <img src="docs/img/cliente-pago.png" alt="Pago con Yape o Plin" width="230" />
+  <img src="docs/img/mesero.png" alt="Panel del mesero" width="230" />
+</p>
+
+## Qué hace
+
+**Cliente (sin cuenta)**
+- Escanea el QR de su mesa y ve la carta por categorías, con opciones y precios.
+- Arma el pedido y lo envía. El carrito se guarda en el dispositivo y un doble toque no duplica el pedido.
+- Sigue el estado en vivo: recibido, confirmado, en preparación, listo y servido.
+- Paga por **Yape o Plin** (directo, sin intermediarios) o en caja.
+- Puede **llamar al mesero** con un botón.
+- Puede sumarse al club de visitas dejando su correo con consentimiento y darse de baja cuando quiera.
+
+**Mesero**
+- Ve solo los pedidos de sus mesas, sin recargar la página.
+- Confirma, sirve y cierra cuentas; cobra en caja o confirma un pago por Yape/Plin.
+- Recibe los avisos de "Llamar al mesero".
+- Canjea códigos del club.
+
+**Barra y cocina**
+- Cola de preparación con el tiempo de espera de cada pedido.
+
+**Administración**
+- Resumen con ventas, pedidos por día y por hora, lo más pedido, formas de pago y **cuellos de botella** del servicio.
+- Carta, mesas y QR, personal y club de visitas.
+
+## Capturas
+
+| Cola de barra | Resumen de administración |
+| --- | --- |
+| ![Barra](docs/img/barra.png) | ![Resumen](docs/img/admin-resumen.png) |
+
+| Carta | Mesas y QR |
+| --- | --- |
+| ![Carta](docs/img/admin-carta.png) | ![Mesas](docs/img/admin-mesas.png) |
+
+| Club de visitas | Ingreso del personal |
+| --- | --- |
+| ![Club](docs/img/admin-club.png) | ![Login](docs/img/login.png) |
+
+Las capturas usan datos de demostración.
+
+## Tecnología
+
+- **Web:** Nuxt 3, Tailwind CSS 4, Pinia, Vitest. Se despliega en Cloudflare Workers.
+- **API:** NestJS 11 con validación Zod (repositorio `cafeteria-backend`), en Render.
+- **Datos y autenticación:** Supabase (Postgres con RLS, Auth y Realtime).
+
+Los precios se guardan en céntimos de sol y las horas se agrupan en hora de Lima.
+
+## Cómo está organizado
+
+```
+pages/m/[token]/   carta, carrito y seguimiento del cliente
+pages/mesero       panel del mesero
+pages/barra        cola de preparación
+pages/admin/       resumen, carta, mesas, personal y club
+components/        piezas compartidas (logo, avisos, canje del club…)
+composables/       datos en vivo y llamadas a la API
+shared/            copia de los esquemas de la API; mantener igual
+docs/              guía del piloto e imágenes
+```
 
 ## Desarrollo
 
@@ -10,27 +78,21 @@ cp .env.example .env
 pnpm dev
 ```
 
-- `pages/m/[token].vue`: carta del cliente al escanear el QR de la mesa.
-- `pages/mesero`, `pages/barra`, `pages/admin`: paneles del personal.
-- `shared/` es una copia de `src/shared` del repositorio de la api; mantenerlas iguales.
-
-## Despliegue
-
 ```bash
-pnpm deploy
+pnpm test        # pruebas
+pnpm typecheck   # tipos
+pnpm deploy      # publicar en Cloudflare Workers
 ```
 
-## Fase 1
+Variables principales (`.env.example`):
 
-- `/login`: ingreso del personal con Supabase Auth.
-- `/admin/carta`: categorías y productos (precio, agotado, destino).
-- `/admin/mesas`: zona, activar y rotar el QR de cada mesa; `/admin/mesas/imprimir` genera las hojas de QR.
-- `/m/<token>`: carta del cliente con pestañas por categoría y carrito.
-
-## Fase 2
-
-- `/m/<token>/carrito` y `/m/<token>/pedido/<id>`: envío del pedido y seguimiento. El carrito se guarda en el dispositivo.
-- `/mesero` y `/barra`: paneles en vivo (Supabase Realtime) con aviso de falta de conexión.
+| Variable | Para qué sirve |
+| --- | --- |
+| `NUXT_PUBLIC_API_URL` | Dirección de la API |
+| `NUXT_PUBLIC_SUPABASE_URL` / `NUXT_PUBLIC_SUPABASE_KEY` | Proyecto de Supabase y clave anónima (nunca la de servicio) |
+| `NUXT_PUBLIC_SITE_URL` | Dirección pública de la web (va dentro de los QR) |
+| `NUXT_PUBLIC_NOMBRE_LOCAL` | Nombre del local |
+| `NUXT_PUBLIC_YAPE_NUMERO` | Número de Yape/Plin que ve el cliente al pagar |
 
 ## Ver la app en local
 
