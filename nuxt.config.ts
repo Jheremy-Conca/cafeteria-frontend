@@ -14,7 +14,7 @@ export default defineNuxtConfig({
     public: {
       // Valores públicos: se toman al compilar y NUXT_PUBLIC_* puede sobrescribirlos al ejecutar.
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? '',
-      nombreLocal: process.env.NUXT_PUBLIC_NOMBRE_LOCAL ?? 'Cafetería',
+      nombreLocal: process.env.NUXT_PUBLIC_NOMBRE_LOCAL ?? 'Café Central',
       apiUrl: process.env.NUXT_PUBLIC_API_URL ?? '',
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL ?? '',
       supabaseKey: process.env.NUXT_PUBLIC_SUPABASE_KEY ?? '',
@@ -23,8 +23,15 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'es' },
-      title: 'Cafetería',
-      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+      title: 'Café Central',
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#d6246e' },
+      ],
     },
   },
 });

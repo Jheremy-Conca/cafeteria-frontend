@@ -36,10 +36,7 @@ const enCarrito = (id: string) => carrito.lineas.find((l) => l.productoId === id
     <p v-if="errorMesa" class="p-6 text-center">Este QR no es válido. Pide ayuda al personal.</p>
     <template v-else>
       <header class="sticky top-0 z-20 flex items-center justify-between bg-crema/90 px-4 py-3 backdrop-blur">
-        <span class="flex items-center gap-2">
-          <TazaCafe class="size-9 text-tinta" />
-          <span class="titulo text-xl">{{ cfg.nombreLocal }}</span>
-        </span>
+        <LogoCafe />
         <span class="titulo rounded-2xl bg-tinta px-3 py-2 text-center text-xs text-crema shadow-md shadow-tinta/20">
           Mesa<br /><span class="text-xl text-naranja">{{ mesa?.numero }}</span>
         </span>

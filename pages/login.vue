@@ -41,7 +41,7 @@ async function entrar() {
     <section class="flex items-center justify-center bg-crema p-6">
       <div class="w-full max-w-sm animate-entra">
         <div class="mb-6 text-center lg:hidden">
-          <TazaCafe class="mx-auto size-20 text-tinta" />
+          <img src="/favicon.svg" alt="" class="mx-auto size-20 drop-shadow-md" />
           <p class="titulo mt-2 text-2xl">{{ cfg.nombreLocal }}</p>
         </div>
         <UiCard>

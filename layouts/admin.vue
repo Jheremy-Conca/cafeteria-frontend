@@ -22,9 +22,8 @@ async function salir() {
   <div class="min-h-screen bg-crema">
     <header class="sticky top-0 z-30 bg-tinta text-crema shadow-lg shadow-tinta/20">
       <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-        <NuxtLink to="/admin" class="flex items-center gap-2">
-          <TazaCafe class="size-8 text-naranja" />
-          <span class="titulo hidden text-lg sm:block">{{ cfg.nombreLocal }}</span>
+        <NuxtLink to="/admin">
+          <LogoCafe class="[&_span]:hidden sm:[&_span]:inline" />
         </NuxtLink>
         <nav class="flex flex-1 gap-1 overflow-x-auto">
           <NuxtLink
