@@ -43,3 +43,9 @@ Hacen falta los dos repos y un proyecto de Supabase (puede ser el gratuito de de
 5. Abrir `http://localhost:3000/login` para el personal. Para la carta del cliente, copiar el token de una mesa desde `/admin/mesas` y abrir `http://localhost:3000/m/<token>`. Desde el celular, usar la IP de la computadora en lugar de `localhost` y ponerla en `NUXT_PUBLIC_SITE_URL` y `NUXT_PUBLIC_API_URL`.
 
 El nombre del local se cambia con `NUXT_PUBLIC_NOMBRE_LOCAL` y los colores en `assets/css/main.css`.
+
+## Club (fase 4)
+
+- `/admin/club`: clientes, campañas de reactivación (vista previa de destinatarios y envío) y canje de códigos en caja.
+- `/baja`: página pública a la que lleva el enlace del correo; pide confirmar antes de darse de baja.
+- `shared/index.ts` es copia de `cafeteria-backend/src/shared/index.ts`: copiar de nuevo si cambia.
