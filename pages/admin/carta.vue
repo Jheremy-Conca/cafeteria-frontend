@@ -1,0 +1,140 @@
+<script setup lang="ts">
+definePageMeta({ layout: 'admin', middleware: 'admin' });
+
+interface Producto {
+  id: string;
+  nombre: string;
+  precio: number;
+  agotado: boolean;
+  destino: 'barra' | 'cocina';
+}
+interface Categoria {
+  id: string;
+  nombre: string;
+  visible: boolean;
+  products: Producto[];
+}
+
+const categorias = ref<Categoria[]>([]);
+const error = ref('');
+const nuevaCategoria = ref('');
+const nuevo = reactive({ categoriaId: '', nombre: '', precio: '', destino: 'barra' as 'barra' | 'cocina' });
+
+async function cargar() {
+  try {
+    categorias.value = await api<Categoria[]>('/admin/menu', { auth: true });
+  } catch {
+    error.value = 'No se pudo cargar la carta';
+  }
+}
+onMounted(cargar);
+
+async function ejecutar(fn: () => Promise<unknown>) {
+  error.value = '';
+  try {
+    await fn();
+    await cargar();
+  } catch {
+    error.value = 'No se pudo guardar el cambio';
+  }
+}
+
+const crearCategoria = () =>
+  ejecutar(async () => {
+    await api('/categorias', {
+      method: 'POST',
+      auth: true,
+      body: { nombre: nuevaCategoria.value, orden: categorias.value.length },
+    });
+    nuevaCategoria.value = '';
+  });
+
+const crearProducto = () =>
+  ejecutar(async () => {
+    await api('/productos', {
+      method: 'POST',
+      auth: true,
+      body: {
+        categoriaId: nuevo.categoriaId,
+        nombre: nuevo.nombre,
+        precio: aCentimos(nuevo.precio),
+        destino: nuevo.destino,
+      },
+    });
+    nuevo.nombre = '';
+    nuevo.precio = '';
+  });
+
+const editarProducto = (id: string, cambios: object) =>
+  ejecutar(() => api(`/productos/${id}`, { method: 'PATCH', auth: true, body: cambios }));
+const editarCategoria = (id: string, cambios: object) =>
+  ejecutar(() => api(`/categorias/${id}`, { method: 'PATCH', auth: true, body: cambios }));
+const borrar = (ruta: string) => {
+  if (confirm('¿Eliminar?')) ejecutar(() => api(ruta, { method: 'DELETE', auth: true }));
+};
+</script>
+
+<template>
+  <main class="mx-auto max-w-3xl space-y-6 p-6">
+    <h1 class="text-2xl font-black">Carta</h1>
+    <p v-if="error" class="rounded bg-red-100 p-2 text-sm text-red-700">{{ error }}</p>
+
+    <form class="flex gap-2" @submit.prevent="crearCategoria">
+      <input v-model="nuevaCategoria" required placeholder="Nueva categoría" class="flex-1 rounded border p-2" />
+      <button class="rounded bg-stone-900 px-4 text-white">Agregar</button>
+    </form>
+
+    <form v-if="categorias.length" class="grid gap-2 rounded-xl bg-white p-4 sm:grid-cols-5" @submit.prevent="crearProducto">
+      <select v-model="nuevo.categoriaId" required class="rounded border p-2">
+        <option value="" disabled>Categoría</option>
+        <option v-for="c in categorias" :key="c.id" :value="c.id">{{ c.nombre }}</option>
+      </select>
+      <input v-model="nuevo.nombre" required placeholder="Producto" class="rounded border p-2 sm:col-span-2" />
+      <input v-model="nuevo.precio" required type="number" min="0" step="0.10" placeholder="Precio S/" class="rounded border p-2" />
+      <select v-model="nuevo.destino" class="rounded border p-2">
+        <option value="barra">Barra</option>
+        <option value="cocina">Cocina</option>
+      </select>
+      <button class="rounded bg-emerald-600 p-2 text-white sm:col-span-5">Agregar producto</button>
+    </form>
+
+    <section v-for="c in categorias" :key="c.id" class="rounded-xl bg-white p-4">
+      <div class="mb-3 flex items-center gap-3">
+        <input
+          :value="c.nombre"
+          class="flex-1 rounded border border-transparent p-1 text-lg font-black hover:border-stone-300"
+          @change="editarCategoria(c.id, { nombre: ($event.target as HTMLInputElement).value })"
+        />
+        <label class="flex items-center gap-1 text-sm">
+          <input type="checkbox" :checked="c.visible" @change="editarCategoria(c.id, { visible: ($event.target as HTMLInputElement).checked })" />
+          Visible
+        </label>
+        <button class="text-sm text-red-600" @click="borrar(`/categorias/${c.id}`)">Eliminar</button>
+      </div>
+      <ul class="divide-y">
+        <li v-for="p in c.products" :key="p.id" class="flex items-center gap-3 py-2">
+          <input
+            :value="p.nombre"
+            class="flex-1 rounded border border-transparent p-1 hover:border-stone-300"
+            @change="editarProducto(p.id, { nombre: ($event.target as HTMLInputElement).value })"
+          />
+          <input
+            :value="(p.precio / 100).toFixed(2)"
+            type="number"
+            step="0.10"
+            min="0"
+            class="w-24 rounded border border-transparent p-1 text-right hover:border-stone-300"
+            @change="editarProducto(p.id, { precio: aCentimos(($event.target as HTMLInputElement).value) })"
+          />
+          <span class="w-14 text-xs text-stone-500">{{ p.destino }}</span>
+          <label class="flex items-center gap-1 text-sm">
+            <input type="checkbox" :checked="p.agotado" @change="editarProducto(p.id, { agotado: ($event.target as HTMLInputElement).checked })" />
+            Agotado
+          </label>
+          <button class="text-sm text-red-600" @click="borrar(`/productos/${p.id}`)">Eliminar</button>
+        </li>
+        <li v-if="!c.products.length" class="py-2 text-sm text-stone-500">Sin productos</li>
+      </ul>
+    </section>
+  </main>
+</template>

@@ -19,3 +19,10 @@ pnpm dev
 ```bash
 pnpm deploy
 ```
+
+## Fase 1
+
+- `/login`: ingreso del personal con Supabase Auth.
+- `/admin/carta`: categorías y productos (precio, agotado, destino).
+- `/admin/mesas`: zona, activar y rotar el QR de cada mesa; `/admin/mesas/imprimir` genera las hojas de QR.
+- `/m/<token>`: carta del cliente con pestañas por categoría y carrito.
