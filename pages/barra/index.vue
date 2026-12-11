@@ -11,7 +11,7 @@ const cola = computed(() =>
 
 <template>
   <main class="space-y-3 p-4">
-    <h1 class="titulo text-3xl">Cola de preparación</h1>
+    <CabeceraPersonal titulo="Cola de preparación" />
     <p v-if="sinConexion" class="rounded-2xl bg-naranja/25 p-2 text-sm font-bold">Sin conexión: los datos pueden estar desactualizados.</p>
     <p v-if="error" class="rounded-2xl bg-tomate/10 p-2 text-sm text-tomate">{{ error }}</p>
     <p v-if="!cola.length" class="text-tinta/60">Nada por preparar.</p>
