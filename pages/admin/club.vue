@@ -35,8 +35,6 @@ const vistas = ref<Record<string, Vista>>({});
 const enviando = ref('');
 
 const nueva = reactive({ nombre: '', diasInactivo: 21, asunto: '', oferta: '' });
-const codigo = ref('');
-const canje = ref<{ ok: boolean; texto: string } | null>(null);
 
 const mensaje = (e: any) => {
   const m = e?.data?.message;
@@ -121,21 +119,6 @@ async function enviar(c: Campana) {
   }
 }
 
-async function canjear() {
-  canje.value = null;
-  try {
-    const r = await api<{ oferta: string; cliente: string }>('/campanas/canjear', {
-      method: 'POST',
-      auth: true,
-      body: { codigo: codigo.value },
-    });
-    canje.value = { ok: true, texto: `${r.cliente}: ${r.oferta}` };
-    codigo.value = '';
-  } catch (e) {
-    canje.value = { ok: false, texto: mensaje(e) };
-  }
-}
-
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-PE') : '—');
 </script>
 
@@ -152,16 +135,7 @@ const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('e
       <div class="rounded-3xl bg-white p-4 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5"><p class="text-sm text-tinta/60">Se dieron de baja</p><p class="text-3xl font-black">{{ resumen.bajas }}</p></div>
     </section>
 
-    <section class="rounded-3xl bg-white p-5 shadow-lg shadow-tinta/5 ring-1 ring-tinta/5">
-      <h2 class="font-black">Canjear código en caja</h2>
-      <form class="mt-2 flex gap-2" @submit.prevent="canjear">
-        <input v-model="codigo" placeholder="Código del correo" class="flex-1 rounded-xl border-0 bg-crema ring-1 ring-tinta/10 focus:outline-none focus:ring-2 focus:ring-naranja p-2 uppercase" />
-        <button class="rounded-xl bg-tinta font-bold shadow-md transition hover:bg-cafe active:scale-95 px-4 text-white">Canjear</button>
-      </form>
-      <p v-if="canje" class="mt-2 rounded-2xl p-3 text-sm" :class="canje.ok ? 'bg-hoja/15 text-hoja' : 'bg-tomate/10 text-tomate'">
-        {{ canje.ok ? 'Canjeado → ' : '' }}{{ canje.texto }}
-      </p>
-    </section>
+    <CanjeClub />
 
     <section class="space-y-3">
       <h2 class="font-black">Campañas</h2>
